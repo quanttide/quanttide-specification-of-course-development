@@ -8,7 +8,9 @@
 
 | 文档 | 内容 |
 |------|------|
-| [tree.md](./tree.md) | 实体字段 + JSON 契约 + API 路由 |
+| [model.md](./model.md) | 实体字段定义 |
+| [api.md](./api.md) | API 路由与状态语义 |
+| [examples.md](./examples.md) | JSON 标本（与 toolkit fixtures 同源） |
 
 ## 依赖版本
 

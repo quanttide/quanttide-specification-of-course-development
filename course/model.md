@@ -1,6 +1,6 @@
-# 数据模型与 API 契约
+# 数据模型
 
-字段名即服务端 API 的 JSON 标签（camelCase），各语言 SDK 一一对应，不做转换层。必填列对齐 `tests/schemas/` 的 JSON Schema。
+字段名即服务端 API 的 JSON 标签（camelCase），各语言 SDK 一一对应，不做转换层。必填列对齐 `tests/schemas/` 的 JSON Schema；JSON 标本见 [examples.md](./examples.md)，路由见 [api.md](./api.md)。
 
 ## Course 课程
 
@@ -74,59 +74,3 @@
 
 - 仅 `published` 内容对外可见；
 - 枚举为小写字符串（沿用 API 形态），不再使用大写枚举值表述。
-
-## API 路由
-
-以下为课程云（qtcloud-course provider）的课程域路由。模板常量与具体路径构造函数由 toolkit Go 包 `Route*` 提供，消费方不得手写字符串：
-
-| 路由模板 | 用途 |
-|----------|------|
-| `GET /courses` · `GET /courses/{id}` · `POST /courses` · `PUT /courses/{id}` · `DELETE /courses/{id}` | 课程 CRUD |
-| `GET /lessons` · `POST /lessons` · `GET/PUT/DELETE /lessons/{id}` | 课时全局 CRUD |
-| `GET/POST /courses/{courseId}/lessons` | 课程下课时列表 / 创建 |
-| `GET/PUT/DELETE /scenes/{id}` · `GET/POST /lessons/{lessonId}/scenes` | 场景 CRUD 与按需加载 |
-| `GET /criteria` + 单资源与 lesson/scene 子路由 | 验收标准清单与维护 |
-
-静态路径常量：`/courses` `/lessons` `/scenes` `/criteria`。
-
-## JSON 标本
-
-与 `tests/fixtures/` 同源：
-
-```json
-{
-  "id": "less-1",
-  "courseId": "prod",
-  "title": "创立故事",
-  "slug": "story",
-  "duration": 45,
-  "sortOrder": 1,
-  "status": "published",
-  "startSceneId": "scen-1",
-  "criteria": ["cri-1", "cri-2"]
-}
-```
-
-```json
-{
-  "id": "scen-1",
-  "lessonId": "less-1",
-  "title": "开场",
-  "slug": "open",
-  "videoUrl": "https://example.com/open.mp4",
-  "steps": [{ "order": 1, "content": "启动 Zed" }],
-  "verifyTip": "确认 Zed 已启动",
-  "choices": [],
-  "criteria": ["cri-1"]
-}
-```
-
-```json
-{
-  "id": "cri-1",
-  "lessonId": "less-1",
-  "sceneId": "scen-1",
-  "title": "会连接 Zed",
-  "description": "Zed 启动且可编辑文件"
-}
-```
