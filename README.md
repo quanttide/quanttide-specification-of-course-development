@@ -7,6 +7,6 @@
 | 文档 | 内容 |
 |------|------|
 | [index.md](./index.md) | 子领域划分、实体定义、设计规则 |
-| [course/index.md](./course/index.md) | 课程树总览 |
-| [class/index.md](./class/index.md) | 班级模型总览 |
+| [course/tree.md](./course/tree.md) | 数据模型 + JSON 契约 + API 路由 |
+| [class/teaching.md](./class/teaching.md) | ClassTeaching 字段 + ClassStatus |
 

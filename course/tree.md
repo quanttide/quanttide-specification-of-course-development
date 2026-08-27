@@ -1,138 +1,132 @@
-# 课程树
+# 数据模型与 API 契约
 
-课程树是课程内容的结构化描述。Program（专业）、Course（课程）、Phase（阶段）、Lesson（课时）、Scene（场景）、Step（步骤）六级嵌套，表示教学内容的组织关系。
+字段名即服务端 API 的 JSON 标签（camelCase），各语言 SDK 一一对应，不做转换层。必填列对齐 `tests/schemas/` 的 JSON Schema。
 
-## Program
+## Course 课程
 
-| 字段 | 类型 | 必填 | 默认 | 说明 |
-|------|------|------|------|------|
-| `id` | string | 是 | — | 唯一标识 |
-| `name` | string | 是 | — | 专业名称 |
-| `description` | string | 否 | `""` | 专业描述 |
-| `status` | ContentStatus | 否 | `DRAFT` | 发布状态 |
-| `courses` | Course[] | 否 | `[]` | 包含的课程列表 |
+教学单元，学员端目录直接展示。
 
-## Course
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|:----:|------|
+| `id` | string | ✅ | 唯一标识 |
+| `name` | string | ✅ | 课程名称 |
+| `slug` | string | ✅ | URL 标识 |
+| `description` | string | — | 课程描述 |
+| `status` | string | — | `draft` / `published` |
+| `sortOrder` | int | — | 目录阶梯顺序 |
 
-| 字段 | 类型 | 必填 | 默认 | 说明 |
-|------|------|------|------|------|
-| `id` | string | 是 | — | 唯一标识 |
-| `name` | string | 是 | — | 课程名称 |
-| `description` | string | 否 | `""` | 课程描述 |
-| `status` | ContentStatus | 否 | `DRAFT` | 发布状态 |
-| `sortOrder` | int | 否 | `0` | 同级排序序号 |
-| `phases` | Phase[] | 否 | `[]` | 包含的阶段列表 |
+## Lesson 课时
 
-## Phase
+教学内容的最小组织单元，归属课程（`courseId`）。
 
-| 字段 | 类型 | 必填 | 默认 | 说明 |
-|------|------|------|------|------|
-| `id` | string | 是 | — | 唯一标识 |
-| `name` | string | 是 | — | 阶段名称 |
-| `description` | string | 否 | `""` | 阶段描述 |
-| `status` | ContentStatus | 否 | `DRAFT` | 发布状态 |
-| `sortOrder` | int | 否 | `0` | 同级排序序号 |
-| `lessons` | Lesson[] | 否 | `[]` | 包含的课时列表 |
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|:----:|------|
+| `id` | string | ✅ | 唯一标识 |
+| `courseId` | string | ✅ | 所属课程 |
+| `title` | string | ✅ | 课时标题 |
+| `slug` | string | ✅ | URL 标识 |
+| `description` | string | — | 课时描述 |
+| `duration` | int | — | 课时时长（分钟），默认 45 |
+| `sortOrder` | int | — | 课时顺序 |
+| `status` | string | — | `draft` / `published` |
+| `startSceneId` | string | — | 入口场景 ID |
+| `criteria` | string[] | — | 课时总验收标准引用列表 |
 
-## Lesson
+## Scene 场景
 
-| 字段 | 类型 | 必填 | 默认 | 说明 |
-|------|------|------|------|------|
-| `id` | string | 是 | — | 唯一标识 |
-| `title` | string | 是 | — | 课时标题 |
-| `description` | string | 否 | `""` | 课时描述 |
-| `duration` | int | 否 | `45` | 课时时长（分钟） |
-| `status` | ContentStatus | 否 | `DRAFT` | 发布状态 |
-| `sortOrder` | int | 否 | `0` | 同级排序序号 |
-| `scenes` | Scene[] | 否 | `[]` | 包含的场景列表 |
+视频片段，互动课时的基本单元。场景不内嵌于课程树展开——通过课时子路由按需加载。
 
-> Scene/Step 通过 `loadLesson(lessonId)` 按需加载，不随课程树一起展开。
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|:----:|------|
+| `id` | string | ✅ | 唯一标识 |
+| `lessonId` | string | ✅ | 所属课时 |
+| `title` | string | — | 场景标题 |
+| `slug` | string | ✅ | URL 标识 |
+| `videoUrl` | string | ✅ | 本段视频地址 |
+| `steps` | Step[] | — | 操作步骤列表 |
+| `verifyTip` | string | — | 验证方式提示 |
+| `choices` | Choice[] | ✅ | 分支选项；**空数组表示终结场景**（契约上始终存在） |
+| `criteria` | string[] | — | 本场景完成的验收标准引用列表 |
 
-## Scene
+### Step
 
-| 字段 | 类型 | 必填 | 默认 | 说明 |
-|------|------|------|------|------|
-| `id` | string | 是 | — | 唯一标识 |
-| `name` | string | 是 | — | URL slug |
-| `title` | string | 否 | `""` | 场景标题 |
-| `steps` | Step[] | 否 | `[]` | 操作步骤列表 |
-| `choices` | Choice[] | 否 | `[]` | 场景间跳转选项 |
-| `verifyTip` | string | 否 | `""` | 验证提示 |
-| `videoUrl` | string | 否 | `""` | 关联视频路径 |
+`{ "order": int, "content": string }`
 
-## Step
+### Choice
 
-| 字段 | 类型 | 必填 | 默认 | 说明 |
-|------|------|------|------|------|
-| `order` | int | 是 | — | 步骤序号 |
-| `content` | string | 是 | — | 操作描述 |
+`{ "label": string, "targetSceneId": string }`
 
-## Choice
+## Criterion 验收标准
 
-| 字段 | 类型 | 必填 | 默认 | 说明 |
-|------|------|------|------|------|
-| `label` | string | 是 | — | 按钮文案 |
-| `targetSceneId` | string | 是 | — | 目标场景 ID |
+跨领域对接的原子单元：由课程研发阶段定义，学习云完成记录的 `criterion_id` **直连本实体 ID**——无本地副本、无映射表、无注册快照。
 
-## ContentStatus
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|:----:|------|
+| `id` | string | ✅ | 唯一标识 |
+| `lessonId` | string | ✅ | 所属课时 |
+| `sceneId` | string | — | 所属场景；**缺省为课时级标准** |
+| `title` | string | ✅ | 标准名称（人类可读，非全局唯一） |
+| `description` | string | ✅ | 判定规则（什么算做对） |
 
-ContentStatus 控制课程内容的研发状态。上四级实体（Program / Course / Phase / Lesson）均通过该状态标记可用性。
+验收语义：每步判定看场景级标准；课时总验收 = 全部场景标准通过 + 跨场景约束（如安全/合规），两条链路共用同一 Criterion 清单。
 
-| 值 | 含义 |
-|----|------|
-| `DRAFT` | 草稿，研发中，教学侧不可见 |
-| `PUBLISHED` | 已发布，可供教学引用 |
+## 状态语义
 
-### 规则
+- 仅 `published` 内容对外可见；
+- 枚举为小写字符串（沿用 API 形态），不再使用大写枚举值表述。
 
-- 仅 `PUBLISHED` 的内容可被 Class 引用
-- 删除 `PUBLISHED` 内容必须先下架（降为 `DRAFT`）
-- 发布上级容器时，需检查子级状态，有 `DRAFT` 子级则提示确认
+## API 路由
 
-## JSON 示例
+以下为课程云（qtcloud-course provider）的课程域路由。模板常量与具体路径构造函数由 toolkit Go 包 `Route*` 提供，消费方不得手写字符串：
+
+| 路由模板 | 用途 |
+|----------|------|
+| `GET /courses` · `GET /courses/{id}` · `POST /courses` · `PUT /courses/{id}` · `DELETE /courses/{id}` | 课程 CRUD |
+| `GET /lessons` · `POST /lessons` · `GET/PUT/DELETE /lessons/{id}` | 课时全局 CRUD |
+| `GET/POST /courses/{courseId}/lessons` | 课程下课时列表 / 创建 |
+| `GET/PUT/DELETE /scenes/{id}` · `GET/POST /lessons/{lessonId}/scenes` | 场景 CRUD 与按需加载 |
+| `GET /criteria` + 单资源与 lesson/scene 子路由 | 验收标准清单与维护 |
+
+静态路径常量：`/courses` `/lessons` `/scenes` `/criteria`。
+
+## JSON 标本
+
+与 `tests/fixtures/` 同源：
 
 ```json
 {
-  "id": "p1",
-  "name": "大数据微专业",
+  "id": "less-1",
+  "courseId": "prod",
+  "title": "创立故事",
+  "slug": "story",
+  "duration": 45,
+  "sortOrder": 1,
   "status": "published",
-  "courses": [
-    {
-      "id": "c1",
-      "name": "氛围编程",
-      "sortOrder": 0,
-      "phases": [
-        {
-          "id": "ph1",
-          "name": "安装编程工具",
-          "sortOrder": 0,
-          "lessons": [
-            {
-              "id": "l1",
-              "title": "安装编程环境",
-              "duration": 30,
-              "sortOrder": 0,
-              "scenes": [
-                {
-                  "id": "s1",
-                  "name": "zed-setup",
-                  "title": "Zed 的安装与初始化",
-                  "steps": [
-                    { "order": 1, "content": "访问 zed.dev 下载 Zed" },
-                    { "order": 2, "content": "安装并打开 Zed" }
-                  ],
-                  "choices": [
-                    { "label": "继续", "targetSceneId": "s2" }
-                  ],
-                  "verifyTip": "Zed 能正常编辑即完成",
-                  "videoUrl": ""
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    }
-  ]
+  "startSceneId": "scen-1",
+  "criteria": ["cri-1", "cri-2"]
+}
+```
+
+```json
+{
+  "id": "scen-1",
+  "lessonId": "less-1",
+  "title": "开场",
+  "slug": "open",
+  "videoUrl": "https://example.com/open.mp4",
+  "steps": [{ "order": 1, "content": "启动 Zed" }],
+  "verifyTip": "确认 Zed 已启动",
+  "choices": [],
+  "criteria": ["cri-1"]
+}
+```
+
+```json
+{
+  "id": "cri-1",
+  "lessonId": "less-1",
+  "sceneId": "scen-1",
+  "title": "会连接 Zed",
+  "description": "Zed 启动且可编辑文件"
 }
 ```

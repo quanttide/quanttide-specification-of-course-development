@@ -10,7 +10,7 @@ Class（班级）描述教学单位子领域的组织实施。Class 引用课程
 | `name` | string | 是 | — | 班级名称 |
 | `refName` | string | 是 | — | 引用的专业/课程名称（展示用） |
 | `refType` | RefType | 否 | `PROGRAM` | 引用类型 |
-| `refId` | string | 是 | — | 引用的 Program/Course ID |
+| `refId` | string | 是 | — | 引用的 Course ID（refType = course） |
 | `status` | ClassStatus | 否 | `PREPARING` | 教学状态 |
 | `startDate` | string | 是 | — | ISO 日期 |
 | `endDate` | string | 是 | — | ISO 日期 |
@@ -37,12 +37,12 @@ Class（班级）描述教学单位子领域的组织实施。Class 引用课程
 ## 数据关系
 
 ```
-Class ──引用──> Program | Course
+Class ──引用──> Course
 ```
 
-- Class 引用 Program/Course 的内容，不包含 Lesson 副本
+- Class 引用 Course 的内容，不包含 Lesson 副本
 - 课程单位侧内容更新后，Class 侧可选择性同步
-- 一个 Program/Course 可被多个 Class 引用
+- 一个 Course 可被多个 Class 引用
 - Class 不感知组织侧信息
 
 ## JSON 示例
