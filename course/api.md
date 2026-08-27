@@ -1,5 +1,10 @@
 # API 与状态
 
+## 状态语义
+
+- 仅 `published` 内容对外可见；
+- 枚举为小写字符串（沿用 API 形态），不再使用大写枚举值表述。
+
 ## API 路由
 
 以下为课程云（qtcloud-course provider）的课程域路由。模板常量与具体路径构造函数由 toolkit Go 包 `Route*` 提供，消费方不得手写字符串：
