@@ -1,47 +1,40 @@
-# 领域架构
+# 课程域规格
 
-## 概述
+课程域：定义「教什么、用什么教」。组织侧信息（谁买单、谁学习）与教学实施（谁来教）不在本规格范围内。
 
-课程域：定义"教什么、用什么教"。组织侧信息（谁买单、谁学习）与教学实施（谁来教）不在本规格范围内——教学实施由 qtclass 应用侧承载。
+## 聚合
 
-数据模型的唯一事实源是 [course-toolkit](https://github.com/quanttide/quanttide-course-toolkit) 的 Go 包定义；本规格文档与其同步演进，详见 [course/model.md](./course/model.md)。
-
-## 架构图
+课程域由四个聚合构成，核心聚合结构如下：
 
 ```
-┌──────────────────────────────────────────────┐
-│                课程域                         │
-│  (课程研发：教什么、用什么教)                  │
-│                                              │
-│   Course → Lesson → Scene                    │
-│        └── Criterion 验收标准                 │
-└──────────────────────────────────────────────┘
+Course（聚合根）
+├── Lesson
+│   ├── Scene
+│   │   ├── Step（值对象）
+│   │   └── Choice（值对象）
+│   └── Criterion（引用）
+└── Criterion（引用）
 ```
 
-## 实体
+| 聚合 | 聚合角色 | 职责 |
+|------|---------|------|
+| [Course](./course/) | 聚合根 | 课程，教学单元 |
+| [Lesson](./lesson/) | 聚合内实体 | 课时，教学内容的最小组织单元 |
+| [Scene](./scene/) | 聚合内实体 | 场景，课时的互动视频片段 |
+| [Criterion](./criterion/) | 聚合外引用 | 验收标准，跨领域对接的原子单元 |
 
-| 实体 | 职责 | 示例 |
-|:----|:----|:----|
-| Course | 课程，教学单元 | 数据工程 |
-| Lesson | 课时，教学内容的最小组织单元 | 安装编程环境 |
-| Scene | 场景，课时的互动视频片段 | 配置 DeepSeek |
-| Criterion | 验收标准，跨领域对接的原子单元 | 会连接 Zed |
+## 状态
 
-Course 独立承载教学组织；旧模型中的 Program（专业）、Phase（阶段）已废弃——需要更粗粒度的组织维度时再以独立实体引入。
+聚合内所有实体共享同一状态语义：`draft`（草稿）与 `published`（已发布）。仅 `published` 内容对外可见。
 
-## 关键关系
+## 路由
 
-- **Course → Lesson** 为包含关系（`Lesson.courseId` 直连）；课时随课程按 `sortOrder` 加载
-- **Lesson → Scene** 为按需加载关系，通过场景子路由获取
-- **Criterion 引用制**：Lesson 与 Scene 以 `criteria` 列表引用验收标准 ID；学习云完成记录的 `criterion_id` 直连同一 ID，无本地副本或映射表
-
-## 设计规则
-
-1. **单一事实源直连**——验收标准只在课程云定义；学习云持引用不持副本
-2. **课程域不引用组织域**——Course 不知道谁在学习
-
-## 不解决的问题
-
-- **教学质量管理**：评分、反馈、作业批改——属于教学评估领域
-- **排课与资源调度**：教室、设备、时间冲突检测——独立排课模块
-- **AI 辅助教学**：内容生成、智能批改——作为独立能力层引入
+| 路径 | 聚合位置 |
+|------|---------|
+| `/courses` | 聚合根集合 |
+| `/courses/{id}` | 单个聚合根 |
+| `/courses/{courseId}/lessons` | 聚合根下的 Lesson 子集合 |
+| `/lessons/{lessonId}/scenes` | Lesson 下的 Scene 子集合 |
+| `/criteria` | 验收标准集合 |
+| `/lessons/{lessonId}/criteria` | Lesson 下的 Criterion 引用 |
+| `/scenes/{sceneId}/criteria` | Scene 下的 Criterion 引用 |
