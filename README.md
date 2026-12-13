@@ -12,4 +12,4 @@
 | [scene/index.md](./scene/index.md) | Scene 聚合（含 Step / Choice 值对象） |
 | [criterion/index.md](./criterion/index.md) | Criterion 引用（跨领域对接锚点） |
 
-唯一事实源是 [course-toolkit](https://github.com/quanttide/quanttide-course-toolkit) 的 Go 包定义；本规格与其同步演进。
+课程与课时的契约以课程清单为准，[course-toolkit](https://github.com/quanttide/quanttide-course-toolkit) 的 Go 包是该契约的实现；场景与验收标准以课程服务端为准。本规格与两侧同步演进。

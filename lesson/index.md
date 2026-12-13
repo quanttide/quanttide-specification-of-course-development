@@ -1,34 +1,29 @@
 # Lesson 聚合
 
-聚合内实体。教学内容的最小组织单元，归属课程。
+聚合内实体。教学内容的最小组织单元，按外键归属课程。
 
 ```go
 type Lesson struct {
-    ID          string   `json:"id"`
-    CourseID    string   `json:"courseId"`
-    Name        string   `json:"name"`
-    Title       string   `json:"title"`
-    Description string   `json:"description,omitempty"`
-    Status      string   `json:"status,omitempty"`
-    Scenes      []string `json:"scenes,omitempty"`
+    Title    string `json:"title"`
+    ID       string `json:"id,omitempty"`
+    CourseID string `json:"courseId"`
+    Content  string `json:"content"`
 }
 ```
 
 ## 字段
 
-**`id`** — 唯一标识。课时的内部主键，UUID，全局唯一。
+**`title`** — 课时标题。课程页列表与课时页页眉用，必填。
 
-**`courseId`** — 所属课程。指向父级 Course 的外键。课时通过此字段挂载到课程下，构成 `Course → Lesson` 的包含关系。
+**`id`** — 课时 ID，课程服务里的那个。**可缺省**：只有带结构化正文的课时才有；没有它的课时退回成品课件。缺省时不写进 JSON（`omitempty`）。
 
-**`name`** — 课时名称。面向学员展示的课时标识，必填。`name` 本身符合 slug 标准，兼具可读路径和编排用途，不需要额外的 `slug` 字段。
+**`courseId`** — 所属课程。指向 `Course.id` 的外键，必填。课时的归属只写在这一侧：课程不重复记课时列表。
 
-**`title`** — 课时标题。面向学员展示的课时名称，必填。
+**`content`** — 课件路径。相对课程仓的 profile 目录，必填。站内按 `courses/<目录>/lessons/<课时>` 落位。
 
-**`description`** — 课时描述。可选的课时简介，为空时不展示描述区域。
+## 与课程的关系
 
-**`status`** — 发布状态。枚举值：`draft` 或 `published`。仅 `published` 课时对外可见。为空时语义等同 `draft`。
-
-**`scenes`** — 场景列表。引用场景 ID 列表，构成 `Lesson → Scene` 的包含关系。
+课时在另一张表里，凭 `courseId` 归位。取一门课的课时是「按外键查」，不是「读课程的字段」——因此一课时的归属只有一处定义，课程与课时可以分开读写。
 
 ## API
 
@@ -46,12 +41,9 @@ type Lesson struct {
 
 ```json
 {
-  "id": "less-1",
-  "courseId": "prod",
-  "name": "创立故事",
   "title": "创立故事",
-  "description": "了解 Vibe Coding 与课程形态",
-  "status": "published",
-  "scenes": ["scen-1"]
+  "id": "less-1",
+  "courseId": "4fe77a2f-a43f-4a46-a336-62c082eca754",
+  "content": "prod/lesson1-story/index.html"
 }
 ```

@@ -8,24 +8,25 @@
 
 ```
 Course（聚合根）
-├── Lesson
-│   ├── Scene
-│   │   ├── Step（值对象）
-│   │   └── Choice（值对象）
-│   └── Criterion（引用）
+Lesson（按 courseId 归位，不在课程的字段里）
+├── Scene
+│   ├── Step（值对象）
+│   └── Choice（值对象）
 └── Criterion（引用）
 ```
 
 | 聚合 | 聚合角色 | 职责 |
 |------|---------|------|
 | [Course](./course/) | 聚合根 | 课程，教学单元 |
-| [Lesson](./lesson/) | 聚合内实体 | 课时，教学内容的最小组织单元 |
+| [Lesson](./lesson/) | 聚合内实体 | 课时，教学内容的最小组织单元，按 `courseId` 归属课程 |
 | [Scene](./scene/) | 聚合内实体 | 场景，课时的互动视频片段 |
 | [Criterion](./criterion/) | 聚合外引用 | 验收标准，跨领域对接的原子单元 |
 
-## 状态
+## 课程与课时的关系
 
-聚合内所有实体共享同一状态语义：`draft`（草稿）与 `published`（已发布）。仅 `published` 内容对外可见。
+课程与课时各是一张表：`Lesson` 用 `CourseID` 指向 `Course.ID`，课程不记课时列表。取一门课的课时是「按外键查」，课程与课时可分开读写。
+
+课程与课时不再带发布状态字段，也没有 `sortOrder`：列表顺序按 ID（自增序号，建课与建课时顺序）。
 
 ## 路由
 
