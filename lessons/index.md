@@ -47,3 +47,7 @@ type Lesson struct {
   "content": "prod/lesson1-story/index.html"
 }
 ```
+
+## 相关概念
+
+课时级概念的规格见本目录：[requirement.md](./requirement.md)（需求）、[intent.md](./intent.md)（意图）、[blueprint.md](./blueprint.md)（蓝图）、[plan.md](./plan.md)（计划）。

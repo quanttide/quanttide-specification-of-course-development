@@ -13,8 +13,19 @@ Lesson（按 courseId 归位，不在课程的字段里）
 
 | 聚合 | 聚合角色 | 职责 |
 |------|---------|------|
-| [Course](./course/) | 聚合根 | 课程，教学单元 |
-| [Lesson](./lesson/) | 聚合内实体 | 课时，教学内容的最小组织单元，按 `courseId` 归属课程 |
+| [Course](./courses/) | 聚合根 | 课程，教学单元 |
+| [Lesson](./lessons/) | 聚合内实体 | 课时，教学内容的最小组织单元，按 `courseId` 归属课程 |
+
+## 四个概念
+
+课程与课时共用四个概念，规格见各聚合目录：
+
+| 概念 | 回答什么 |
+|------|---------|
+| [Requirement 需求](./courses/requirement.md) | 要解决什么问题 |
+| [Intent 意图](./courses/intent.md) | 要达成什么，组装计划的判断依据 |
+| [Blueprint 蓝图](./courses/blueprint.md) | 结构与槽位，不含例子名物，换例子一行不动 |
+| [Plan 计划](./courses/plan.md) | 蓝图与例子组装出的正式文本，派生物 |
 
 ## 课程与课时的关系
 

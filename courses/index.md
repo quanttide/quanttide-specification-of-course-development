@@ -48,3 +48,7 @@ type Course struct {
   "description": "拿企业真实课题当毕业论文：四周合成一个 Phase，一周一类任务。"
 }
 ```
+
+## 相关概念
+
+课程级概念的规格见本目录：[requirement.md](./requirement.md)（需求）、[intent.md](./intent.md)（意图）、[blueprint.md](./blueprint.md)（蓝图）、[plan.md](./plan.md)（计划）。
